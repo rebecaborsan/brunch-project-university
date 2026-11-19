@@ -1,0 +1,6 @@
+[database]
+name = brunch_bloom
+user = brunch_user
+password = completeaza_parola_locala
+host = 127.0.0.1
+port = 5432

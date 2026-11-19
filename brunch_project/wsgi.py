@@ -1,5 +1,3 @@
-"""Configurarea WSGI pentru pornirea aplicatiei pe un server compatibil."""
-
 import os
 
 from django.core.wsgi import get_wsgi_application

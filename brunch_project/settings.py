@@ -1,23 +1,18 @@
-"""Setarile proiectului Brunch & Bloom."""
-
 from pathlib import Path
+from configparser import ConfigParser
 
-# Folderul in care se afla proiectul.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Setari pentru rularea locala a proiectului.
-
-# Cheia secreta nu se publica pentru un site folosit online.
+# Cheie pentru dezvoltare locala.
 SECRET_KEY = 'django-insecure-buq_b)qojjcai^nvy0i1pf2gnd0#*tp#d@t0!(_mc*dxoz(^er'
 
-# Afisam detaliile erorilor cat timp lucram local.
 DEBUG = True
 
 ALLOWED_HOSTS = []
 
 
-# Aplicatiile si middleware-urile folosite.
+# Aplicatii si middleware
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -62,17 +57,25 @@ TEMPLATES = [
 WSGI_APPLICATION = 'brunch_project.wsgi.application'
 
 
-# Baza de date.
+# Baza de date
+
+config = ConfigParser()
+config.read(BASE_DIR / 'database.ini')
+baza = config['database']
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': baza['name'],
+        'USER': baza['user'],
+        'PASSWORD': baza['password'],
+        'HOST': baza['host'],
+        'PORT': baza['port'],
     }
 }
 
 
-# Reguli pentru parolele utilizatorilor.
+# Validarea parolelor
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -90,7 +93,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-# Limba si fusul orar.
+# Limba si fusul orar
 
 LANGUAGE_CODE = 'ro'
 
@@ -101,16 +104,15 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Adresa fisierelor statice: CSS si imagini.
+# Fisiere statice
 
 STATIC_URL = 'static/'
 
-# Tipul implicit al ID-urilor din baza de date.
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-# Date de exemplu pentru firma din proiect.
+# Datele firmei
 FIRMA = {
     "nume": "Brunch & Bloom",
     "an_infiintare": 2026,
@@ -121,6 +123,6 @@ FIRMA = {
 }
 
 
-# Imaginile incarcate din admin se pastreaza separat de fisierele statice.
+# Imagini incarcate din admin
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'

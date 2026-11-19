@@ -48,13 +48,6 @@
   border-radius:180px 180px 18px 18px;
   background:#efd6ab;
 }
-.content-image {
-  display:block;
-  width:100%;
-  max-width:360px;
-  border-radius:18px;
-  margin-top:25px;
-}
 .table-scroll {
   overflow-x:auto;
   margin-bottom:28px;
@@ -80,11 +73,6 @@ th {
 }
 .access-list li {
   margin-bottom:20px;
-}
-pre {
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  font-size:12px;
 }
 .error {
   background:#f3decf;
@@ -155,9 +143,6 @@ footer>div {
   display: block;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-}
-.content-image {
-  height: auto;
 }
 
 .local-heading > p:last-child {

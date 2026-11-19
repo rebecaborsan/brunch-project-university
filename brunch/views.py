@@ -28,26 +28,20 @@ FORMAT_DATA = "%A, %-d %B %Y"
 
 
 def formateaza_data(data, format=FORMAT_DATA):
-    """Scrie data in romana, indiferent de limba calculatorului."""
-    valori = {
-        "A": ZILE[data.weekday()], "a": ZILE[data.weekday()][:3],
-        "B": LUNI[data.month - 1], "b": LUNI[data.month - 1][:3],
+    traduceri = {
+        "%A": ZILE[data.weekday()],
+        "%a": ZILE[data.weekday()][:3],
+        "%B": LUNI[data.month - 1],
+        "%b": LUNI[data.month - 1][:3],
+        "%-d": str(data.day),
     }
     rezultat = []
-    i = 0
-    while i < len(format):
-        if format[i] != "%" or i + 1 == len(format):
-            rezultat.append(format[i])
-            i += 1
-            continue
-        if format[i:i + 3] == "%-d":
-            rezultat.append(str(data.day))
-            i += 3
-            continue
-        cod = format[i + 1]
-        rezultat.append(valori[cod] if cod in valori else data.strftime("%" + cod))
-        i += 2
-    return "".join(rezultat)
+    # %% reprezinta semnul procent, nu un cod de data.
+    for fragment in format.split("%%"):
+        for cod, text in traduceri.items():
+            fragment = fragment.replace(cod, text)
+        rezultat.append(data.strftime(fragment))
+    return "%".join(rezultat)
 
 
 class Accesare:
@@ -58,7 +52,6 @@ class Accesare:
         self.id = Accesare.ultimul_id
         self.ip_client = ip_client
         self.url = url
-        # Fiecare accesare are propriul dictionar de parametri.
         self.parametri = dict(parametri) if parametri is not None else {}
         self.data = datetime.now(ZoneInfo(settings.TIME_ZONE))
 
@@ -164,7 +157,7 @@ def log(request):
             k = len(ACCESARI)
             if n > k:
                 erori.append(f"Exista doar {k} accesari fata de {n} accesari cerute")
-            # Pastram ordinea ceruta de iduri, daca sunt folositi ambii parametri.
+            # Pastram ordinea din iduri.
             ultimele_iduri = {a.id for a in ACCESARI[-n:]} if n else set()
             selectate = [a for a in selectate if a.id in ultimele_iduri]
 
@@ -189,7 +182,7 @@ def log(request):
             valori.append(valoare)
         randuri.append({"id": accesare.id, "valori": valori})
 
-    # Numaram toate paginile, inclusiv cele care nu au fost accesate inca.
+    # Includem si paginile cu zero accesari.
     numarari = {cale: 0 for cale in PAGINI}
     for accesare in ACCESARI:
         cale = accesare.pagina()

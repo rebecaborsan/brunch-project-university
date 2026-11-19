@@ -132,7 +132,7 @@ class Preparat(models.Model):
 
 
 class LotPreparat(models.Model):
-    # Lotul apartine unui preparat; numarul lui este unic doar pentru acel preparat.
+    # Numarul lotului este unic pentru fiecare preparat.
     preparat = models.ForeignKey(Preparat, on_delete=models.CASCADE, related_name="loturi")
     numar_lot = models.PositiveIntegerField(help_text="Numărul lotului în cadrul preparatului ales.")
     sediu = models.ForeignKey(Sediu, on_delete=models.PROTECT, related_name="loturi")
@@ -145,7 +145,7 @@ class LotPreparat(models.Model):
         verbose_name_plural = "loturi de preparate"
         ordering = ["-data_preparare"]
         constraints = [
-            # Django adauga un ID tehnic; perechea de mai jos identifica lotul din diagrama.
+            # Un preparat nu poate avea doua loturi cu acelasi numar.
             models.UniqueConstraint(fields=["preparat", "numar_lot"], name="lot_preparat_numar_unic"),
             models.CheckConstraint(check=models.Q(numar_lot__gt=0), name="lot_numar_pozitiv"),
             models.CheckConstraint(check=models.Q(cantitate__gt=0), name="lot_cantitate_pozitiva"),

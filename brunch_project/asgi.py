@@ -1,5 +1,3 @@
-"""Configurarea ASGI pentru pornirea aplicatiei pe un server compatibil."""
-
 import os
 
 from django.core.asgi import get_asgi_application

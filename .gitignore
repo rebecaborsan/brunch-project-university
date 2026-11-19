@@ -8,3 +8,10 @@ media/
 .env
 documentatie/
 CONTEXT_PROIECT.txt
+ADMIN_LOCAL.txt
+[Nn][Oo][Tt][Ii][Tt][Ee]*
+[Gg][Ll][Oo][Ss][Aa][Rr]*
+.env.*
+*.log
+*.sql.gz
+*.dump
