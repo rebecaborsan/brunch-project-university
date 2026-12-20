@@ -1,0 +1,3 @@
+{% extends "brunch/baza.html" %}
+{% block title %}{{ titlu }} · Brunch &amp; Bloom{% endblock %}
+{% block content %}<section><h1>{{ titlu }}</h1><p>{{ stare }}</p><a href="{% url 'brunch:profil' %}">Mergi la profil</a></section>{% endblock %}

@@ -1,0 +1,12 @@
+html[data-theme], html {
+  --primary: #566646;
+  --secondary: #48593b;
+  --body-bg: #f7f3e8;
+  --body-fg: #222b20;
+  --selected-row: #f8debb;
+  --breadcrumbs-bg: #735136;
+  --darkened-bg: #e7ebdf;
+}
+#nav-sidebar { background: #e7ebdf; }
+#site-name img { vertical-align: middle; }
+#result_list tr:has(.utilizator-blocat) { background: #dedede; }

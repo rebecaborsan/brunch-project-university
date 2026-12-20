@@ -1,0 +1,5 @@
+<nav class="paginare" aria-label="Paginare catalog">
+  {% if anterior %}<a href="{{ anterior }}">Pagina anterioară</a>{% endif %}
+  <span>Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }}</span>
+  {% if urmator %}<a href="{{ urmator }}">Pagina următoare</a>{% endif %}
+</nav>

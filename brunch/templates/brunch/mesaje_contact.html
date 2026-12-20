@@ -1,0 +1,24 @@
+{% extends "brunch/baza.html" %}
+{% block content %}
+<section>
+  <h1>Mesaje de contact</h1>
+  <form method="get">
+    <label>Departament <select name="departament" required>
+      <option value="">Alege departamentul</option>
+      {% for optiune in departamente %}<option value="{{ optiune.cod }}" {% if optiune == departament %}selected{% endif %}>{{ optiune.nume }}</option>{% endfor %}
+    </select></label>
+    <label>Data <input name="data" value="{{ data }}" placeholder="AAAA, AAAA-LL sau AAAA-LL-ZZ"></label>
+    <button>Caută</button>
+  </form>
+  {% for mesaj in rezultate %}
+    <article class="card-produs tip-{{ mesaj.tip }}{% if mesaj.urgent %} stoc-limitat{% endif %}">
+      <h2>{{ mesaj.subiect }}{% if mesaj.urgent %} <span class="atentie">Urgent</span>{% endif %}</h2>
+      <dl>{% for cheie, valoare in mesaj.items %}<dt>{{ cheie }}</dt><dd>
+        {% if cheie == "mesaj" %}{{ valoare|safe }}
+        {% elif "imagine_" in cheie and valoare %}<a href="{% url 'brunch:imagine_mesaj' departament.cod valoare %}">{{ valoare }}</a>
+        {% else %}{{ valoare|default_if_none:"-" }}{% endif %}
+      </dd>{% endfor %}</dl>
+    </article>
+  {% empty %}{% if departament %}<p>Nu sunt mesaje pentru selecția curentă.</p>{% endif %}{% endfor %}
+</section>
+{% endblock %}

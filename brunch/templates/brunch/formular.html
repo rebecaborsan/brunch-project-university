@@ -1,0 +1,14 @@
+{% extends "brunch/baza.html" %}
+{% block title %}{{ titlu }} · Brunch &amp; Bloom{% endblock %}
+{% block content %}
+<section>
+  <h1>{{ titlu }}</h1>
+  {% block formular %}
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ formular.as_p }}
+    <button type="submit">{{ buton|default:"Salvează" }}</button>
+  </form>
+  {% endblock %}
+</section>
+{% endblock %}

@@ -1,0 +1,4 @@
+Bun venit la Brunch & Bloom, {{ utilizator.first_name }} {{ utilizator.last_name }}!
+Numele tău de utilizator este {{ utilizator.username }}.
+Confirmă adresa de e-mail urmând acest link:
+{{ link }}

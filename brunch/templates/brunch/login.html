@@ -1,0 +1,6 @@
+{% extends "brunch/formular.html" %}
+{% block formular %}
+{{ block.super }}
+{% if retrimite %}<form method="post" action="{% url 'brunch:retrimite_confirmare' %}">{% csrf_token %}<button>Retrimite e-mailul de confirmare</button></form>{% endif %}
+{% if deblocare %}<form method="post" action="{% url 'brunch:cere_deblocare' %}">{% csrf_token %}<button>Cere deblocarea prin e-mail</button></form>{% endif %}
+{% endblock %}

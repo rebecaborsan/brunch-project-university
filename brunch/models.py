@@ -1,4 +1,7 @@
+from django.contrib.auth.models import AbstractUser
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
+from django.urls import reverse
 from django.utils import timezone
 
 
@@ -30,6 +33,9 @@ class Categorie(models.Model):
 
     def __str__(self):
         return self.nume
+
+    def get_absolute_url(self):
+        return reverse("brunch:categorie", args=[self.nume])
 
 
 class Furnizor(models.Model):
@@ -108,6 +114,8 @@ class Preparat(models.Model):
     tip = models.CharField(max_length=10, choices=TIPURI, default="sarat")
     data_lansare = models.DateField(null=True, blank=True)
     data_adaugare = models.DateTimeField(default=timezone.now)
+    stoc = models.PositiveIntegerField(default=0)
+    taguri = ArrayField(models.CharField(max_length=32), default=list, blank=True)
     imagine = models.ImageField(upload_to="preparate/", null=True, blank=True)
 
     class Meta:
@@ -129,6 +137,9 @@ class Preparat(models.Model):
 
     def __str__(self):
         return f"{self.nume} - {self.pret} lei"
+
+    def get_absolute_url(self):
+        return reverse("brunch:detaliu_produs", args=[self.pk])
 
 
 class LotPreparat(models.Model):
@@ -154,3 +165,182 @@ class LotPreparat(models.Model):
 
     def __str__(self):
         return f"Lot {self.numar_lot} - {self.preparat.nume}"
+
+
+class Departament(models.Model):
+    nume = models.CharField(max_length=80, unique=True)
+    cod = models.SlugField(unique=True)
+    sef = models.ForeignKey("Angajat", on_delete=models.SET_NULL, null=True, blank=True,
+                            related_name="departamente_conduse")
+
+    def __str__(self):
+        return self.nume
+
+
+class TipMesaj(models.Model):
+    cod = models.SlugField(unique=True)
+    nume = models.CharField(max_length=40)
+    minim_zile = models.PositiveSmallIntegerField()
+    departamente = models.ManyToManyField(Departament)
+
+    def __str__(self):
+        return self.nume
+
+
+class User(AbstractUser):
+    id = models.AutoField(primary_key=True)
+    telefon = models.CharField(max_length=15)
+    oras = models.CharField(max_length=80)
+    tara = models.CharField(max_length=80)
+    cod = models.CharField(max_length=100, null=True, blank=True, unique=True)
+    cod_generat_la = models.DateTimeField(null=True, blank=True)
+    email_confirmat = models.BooleanField(default=False)
+    reconfirmare_email = models.BooleanField(default=False)
+    blocat = models.BooleanField(default=False)
+    data_blocarii = models.DateTimeField(null=True, blank=True)
+    suspendat_pana = models.DateTimeField(null=True, blank=True)
+    cod_deblocare = models.CharField(max_length=64, null=True, blank=True, unique=True)
+    notificare_profil = models.BooleanField(default=False)
+    ultima_notificare_profil = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "auth_user"
+        verbose_name = "utilizator"
+        verbose_name_plural = "utilizatori"
+        permissions = [
+            ("vizualizeaza_oferta", "Poate vizualiza oferta"),
+            ("administreaza_site", "Poate accesa informațiile și jurnalul site-ului"),
+            ("citeste_mesaje", "Poate citi mesajele de contact"),
+        ]
+
+
+class Profil(models.Model):
+    utilizator = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profil")
+    adresa = models.CharField(max_length=200, blank=True)
+    cod_postal = models.CharField(max_length=12, blank=True)
+
+
+class Comanda(models.Model):
+    utilizator = models.ForeignKey(User, on_delete=models.PROTECT)
+    produse = models.ManyToManyField(Preparat, through="LinieComanda")
+    data_inregistrarii = models.DateTimeField(default=timezone.now)
+    data_ridicarii = models.DateTimeField()
+    status = models.CharField(max_length=12, choices=[
+        ("noua", "Nouă"), ("pregatita", "Pregătită"), ("ridicata", "Ridicată"), ("anulata", "Anulată"),
+    ], default="noua")
+
+
+class LinieComanda(models.Model):
+    comanda = models.ForeignKey(Comanda, on_delete=models.CASCADE)
+    preparat = models.ForeignKey(Preparat, on_delete=models.PROTECT)
+    cantitate = models.PositiveIntegerField()
+    pret_unitar = models.DecimalField(max_digits=7, decimal_places=2)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["comanda", "preparat"], name="linie_comanda_preparat_unic"),
+            models.CheckConstraint(check=models.Q(cantitate__gt=0), name="linie_cantitate_pozitiva"),
+        ]
+
+
+class Angajat(models.Model):
+    utilizator = models.OneToOneField(User, on_delete=models.CASCADE, related_name="angajat")
+    departament = models.ForeignKey(Departament, on_delete=models.PROTECT, related_name="angajati")
+    functie = models.CharField(max_length=80)
+    angajat_din = models.DateField()
+
+    def __str__(self):
+        return self.utilizator.get_full_name() or self.utilizator.username
+
+
+class Evaluare(models.Model):
+    utilizator = models.ForeignKey(User, on_delete=models.CASCADE)
+    preparat = models.ForeignKey(Preparat, on_delete=models.CASCADE)
+    stele = models.PositiveSmallIntegerField()
+    data = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(check=models.Q(stele__range=(1, 5)), name="evaluare_stele_valide"),
+            models.UniqueConstraint(fields=["utilizator", "preparat"], name="evaluare_unica"),
+        ]
+
+
+class Recenzie(models.Model):
+    utilizator = models.ForeignKey(User, on_delete=models.CASCADE)
+    preparat = models.ForeignKey(Preparat, on_delete=models.CASCADE)
+    text = models.TextField()
+    data = models.DateTimeField(auto_now_add=True)
+
+
+class Favorit(models.Model):
+    utilizator = models.ForeignKey(User, on_delete=models.CASCADE)
+    preparat = models.ForeignKey(Preparat, on_delete=models.CASCADE)
+    data = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["utilizator", "preparat"], name="favorit_unic"),
+        ]
+
+
+class Vizualizare(models.Model):
+    utilizator = models.ForeignKey(User, on_delete=models.CASCADE)
+    preparat = models.ForeignKey(Preparat, on_delete=models.CASCADE)
+    data = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-data", "-pk"]
+        indexes = [models.Index(fields=["utilizator", "-data"])]
+
+
+class Promotie(models.Model):
+    nume = models.CharField(max_length=100)
+    data_creare = models.DateTimeField(auto_now_add=True)
+    data_expirare = models.DateTimeField()
+    subiect = models.CharField(max_length=120)
+    mesaj = models.TextField()
+    reducere = models.PositiveSmallIntegerField()
+    categorii = models.ManyToManyField(Categorie)
+
+
+class IncercareAutentificare(models.Model):
+    username = models.CharField(max_length=150, db_index=True)
+    ip = models.GenericIPAddressField(null=True)
+    data = models.DateTimeField(auto_now_add=True, db_index=True)
+
+
+class Accesare(models.Model):
+    ip_client = models.CharField(max_length=45)
+    url = models.URLField(max_length=2048)
+    parametri = models.JSONField(default=dict, blank=True)
+    data = models.DateTimeField(default=timezone.now, db_index=True)
+
+    def lista_parametri(self):
+        return [(nume, valoare if valoare != "" else None) for nume, valoare in self.parametri.items()]
+
+    def string_url(self):
+        return self.url
+
+    def pagina(self):
+        from urllib.parse import urlsplit
+        return urlsplit(self.url).path or "/"
+
+    def calculeaza_data(self, format="%A, %-d %B %Y", data=""):
+        from django.utils.html import format_html
+        from .views import formateaza_data
+        moment = timezone.localtime(self.data)
+        if data == "zi":
+            text = formateaza_data(moment, "%-d %B %Y")
+        elif data == "timp":
+            text = formateaza_data(moment, "%H:%M:%S")
+        else:
+            text = formateaza_data(moment, format)
+            if format == "%A, %-d %B %Y":
+                text += " - " + formateaza_data(moment, "%H:%M:%S")
+        return format_html('<section><h2>Data și ora</h2><p>{}</p></section>', text)
+
+
+class ExecutieProgramata(models.Model):
+    nume = models.CharField(max_length=60, unique=True)
+    ultima_fereastra = models.CharField(max_length=40)

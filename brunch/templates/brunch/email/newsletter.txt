@@ -1,0 +1,7 @@
+Bună, {{ utilizator.first_name|default:utilizator.username }}!
+
+Selecția Brunch & Bloom din {{ editia }}
+{% for preparat in preparate %}- {{ preparat.nume }} ({{ preparat.categorie.nume }}) · {{ preparat.pret }} lei
+{% empty %}Urmărește meniul pentru următoarea selecție de brunch.
+{% endfor %}
+Te așteptăm la Brunch & Bloom!

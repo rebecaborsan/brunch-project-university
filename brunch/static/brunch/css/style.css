@@ -276,3 +276,42 @@ footer span:first-child {
     scroll-behavior:auto;
   }
 }
+
+.catalog, .filtre { display: grid; gap: 1rem; }
+.coloane-1 { grid-template-columns: minmax(0, 1fr); }
+.coloane-2, .filtre { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.coloane-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card-produs { display: block; padding: 1rem; border: 1px solid #d5dbc8; background: #fffaf1; border-radius: 14px; }
+.card-produs.stoc-limitat { border-color: #b8594a; }
+.imagine-produs { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; }
+.detaliu-produs { max-width: 520px; }
+.categorie { padding: .2em .5em; border-left: .4em solid var(--culoare-categorie); }
+.tag { display: inline-block; padding: .2em .55em; background: #e6ebd9; border-radius: 1em; }
+.paginare { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1rem; }
+form label { display: inline-block; margin-inline-end: .3em; }
+form input, form select, form textarea { max-width: 100%; }
+button { padding: .55em .9em; cursor: pointer; }
+.mesaje { list-style: none; padding: 0; }
+.mesaj { margin-block: .6rem; padding: .75rem 1rem; border-inline-start: .35rem solid; border-radius: .45rem; }
+.mesaj.debug { background: #eee8f5; color: #56416c; }
+.mesaj.info { background: #e3edf2; color: #244b60; }
+.mesaj.success { background: #e5efd9; color: #355326; }
+.mesaj.warning { background: #fff0cf; color: #704900; }
+.mesaj.error, .atentie, .errorlist { color: #891f20; }
+.mesaj.error { background: #f9e3e1; }
+.contact-rand { display: flex; gap: 1em; flex-wrap: wrap; margin-block: .8em; }
+.contact-rand > div { flex: 1 1 220px; }
+.contact-rand label { display: block; }
+[hidden] { display: none !important; }
+@media (max-width: 680px) {
+  .catalog, .filtre { grid-template-columns: minmax(0, 1fr); }
+}
+.tip-reclamatie h2 { color: #983b2d; }
+.tip-intrebare h2 { color: #275b7c; }
+.tip-review h2 { color: #405f36; }
+.tip-cerere h2 { color: #735089; }
+.tip-programare h2 { color: #77561e; }
+#banner-oferta { animation: aparitie-oferta .45s ease-out; margin: 1rem 0; }
+#banner-oferta button { background: #e8a675; border: 1px solid #8f431d; border-radius: .5rem; }
+@keyframes aparitie-oferta { from { opacity: 0; transform: translateY(-.5rem); } }
+@media (prefers-reduced-motion: reduce) { #banner-oferta { animation: none; } }

@@ -1,0 +1,10 @@
+{% extends "brunch/baza.html" %}
+{% block title %}Profil · Brunch &amp; Bloom{% endblock %}
+{% block content %}
+<section>
+  <h1>Profil</h1>
+  <dl>{% for eticheta, valoare in date_profil.items %}{% if valoare %}<dt>{{ eticheta }}</dt><dd>{{ valoare }}</dd>{% endif %}{% endfor %}</dl>
+  <p><a href="{% url 'brunch:actualizeaza_profil' %}">Actualizează date</a></p>
+  <p><a href="{% url 'brunch:schimba_parola' %}">Schimbă parola</a></p>
+</section>
+{% endblock %}

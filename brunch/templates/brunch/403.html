@@ -1,0 +1,11 @@
+{% extends "brunch/baza.html" %}
+{% block title %}{{ titlu|default:"Eroare 403" }}{% endblock %}
+{% block content %}
+<section>
+  <h1>{{ titlu|default:"Eroare 403" }}</h1>
+  <p>{% if user.is_authenticated %}Salut {{ user.username }}{% else %}Salut preastimate anonim{% endif %}</p>
+  <p>{{ mesaj_personalizat }}</p>
+  <p>Accesări interzise în sesiunea curentă: {{ numar }}</p>
+  {% if numar > prag %}<p class="atentie">Ai depășit limita de accesări interzise din această sesiune.</p>{% endif %}
+</section>
+{% endblock %}

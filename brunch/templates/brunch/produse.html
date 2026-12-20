@@ -1,0 +1,45 @@
+{% extends "brunch/baza.html" %}
+{% block title %}{{ categorie.nume|default:"Produse" }} · Brunch &amp; Bloom{% endblock %}
+{% block content %}
+<section>
+  {% if categorie %}<h1>{% include "brunch/eticheta_categorie.html" %}</h1><p>{{ categorie.descriere|default_if_none:"" }}</p>
+  {% else %}<h1>Produse</h1>{% endif %}
+  <form method="get" class="filtre">
+    {{ formular.as_p }}
+    {% for camp, valoare in filtre_pastrate %}<input type="hidden" name="{{ camp }}" value="{{ valoare }}">{% endfor %}
+    <button name="filtre" value="1">Aplică filtrele</button>
+    <a href="{{ cale }}" onclick="return confirm('Pierzi filtrele selectate. Resetezi formularul?')">Resetează filtrele</a>
+  </form>
+  <form method="get">
+    {% for camp, valori in request.GET.lists %}{% if camp != "sort" and camp != "coloana" and camp != "pagina" and camp != "filtre" %}
+      {% for valoare in valori %}<input type="hidden" name="{{ camp }}" value="{{ valoare }}">{% endfor %}
+    {% endif %}{% endfor %}
+    <label>Câmp <select name="coloana">
+      <option value="nume" {% if request.GET.coloana == "nume" %}selected{% endif %}>Nume</option>
+      <option value="pret" {% if request.GET.coloana == "pret" %}selected{% endif %}>Preț</option>
+      <option value="gramaj" {% if request.GET.coloana == "gramaj" %}selected{% endif %}>Gramaj</option>
+      <option value="calorii" {% if request.GET.coloana == "calorii" %}selected{% endif %}>Calorii</option>
+      <option value="stoc" {% if request.GET.coloana == "stoc" %}selected{% endif %}>Stoc</option>
+      <option value="data_adaugare" {% if request.GET.coloana == "data_adaugare" %}selected{% endif %}>Data adăugării</option>
+    </select></label>
+    <label>Ordine <select name="sort">
+      <option value="a">Crescătoare</option><option value="d" {% if request.GET.sort == "d" %}selected{% endif %}>Descrescătoare</option>
+    </select></label>
+    <button>Sortează</button>
+  </form>
+  {% if activi %}<p>Taguri active {% for tag, link in activi %}<a class="tag" href="{{ link }}" aria-label="Elimină {{ tag }}">{{ tag }} ×</a> {% endfor %}</p>{% endif %}
+  <p>Se afișează produsele între {{ pagina.start_index }} și {{ pagina.end_index }} din {{ pagina.paginator.count }} produse.</p>
+  {% include "brunch/paginare.html" %}
+  <div class="catalog coloane-{{ coloane }}">
+    {% for produs, taguri in carduri %}
+      <article class="card-produs{% if produs.stoc < stoc_min %} stoc-limitat{% endif %}">
+        {% include "brunch/imagine_produs.html" %}
+        <h2><a href="{{ produs.get_absolute_url }}">{{ produs.nume }}</a></h2>
+        {% include "brunch/atribute_produs.html" %}
+        {% if produs.vegetarian %}<p>Vegetarian</p>{% endif %}
+      </article>
+    {% endfor %}
+  </div>
+  {% include "brunch/paginare.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{{ promotie.subiect }}
+
+Am pregătit o ofertă pentru preparatele dulci din meniul nostru.
+Categoria: {{ categorie.nume }}
+{{ promotie.mesaj }}
+
+Reducere: {{ promotie.reducere }}%
+Oferta expiră la {{ promotie.data_expirare|date:"j F Y, H:i" }}.

@@ -1,10 +1,13 @@
-from datetime import datetime
-from zoneinfo import ZoneInfo
+import logging
 
-from django.conf import settings
 from django.shortcuts import render
 from django.http import Http404
-from django.utils.html import format_html
+from django.utils import timezone
+
+from .models import Accesare
+from .permisiuni import interzis
+
+logger = logging.getLogger("brunch")
 
 
 DESCRIERE = (
@@ -44,59 +47,15 @@ def formateaza_data(data, format=FORMAT_DATA):
     return "%".join(rezultat)
 
 
-class Accesare:
-    ultimul_id = 0
-
-    def __init__(self, ip_client, url, parametri=None):
-        Accesare.ultimul_id += 1
-        self.id = Accesare.ultimul_id
-        self.ip_client = ip_client
-        self.url = url
-        self.parametri = dict(parametri) if parametri is not None else {}
-        self.data = datetime.now(ZoneInfo(settings.TIME_ZONE))
-
-    def lista_parametri(self):
-        return [(nume, valoare if valoare != "" else None)
-                for nume, valoare in self.parametri.items()]
-
-    def string_url(self):
-        return self.url
-
-    def pagina(self):
-        from urllib.parse import urlsplit
-        return urlsplit(self.url).path or "/"
-
-    def calculeaza_data(self, format=FORMAT_DATA, data=""):
-        if data == "zi":
-            text = formateaza_data(self.data, "%-d %B %Y")
-        elif data == "timp":
-            text = formateaza_data(self.data, "%H:%M:%S")
-        else:
-            text = formateaza_data(self.data, format)
-            if format == FORMAT_DATA:
-                text += " - " + formateaza_data(self.data, "%H:%M:%S")
-        return format_html('<section><h2>Data și ora</h2><p>{}</p></section>', text)
-
-    def __str__(self):
-        return (
-            f"id: {self.id}\nip_client: {self.ip_client}\n"
-            f"string_url: {self.string_url()}\npagina: {self.pagina()}\n"
-            f"calculeaza_data: {self.calculeaza_data()}\n"
-            f"lista_parametri: {self.lista_parametri()}"
-        )
-
-
-ACCESARI = []
-
-
 def inregistreaza_accesare(request):
     parametri = {}
     for nume in request.GET:
         valori = request.GET.getlist(nume)
         parametri[nume] = valori if len(valori) > 1 else valori[0]
-    accesare = Accesare(request.ip_client, request.build_absolute_uri(), parametri)
-    ACCESARI.append(accesare)
-    print(str(accesare))
+    accesare = Accesare.objects.create(
+        ip_client=request.ip_client, url=request.build_absolute_uri(), parametri=parametri,
+    )
+    logger.debug("Accesare salvata pentru pagina %s.", accesare.pagina())
     return accesare
 
 
@@ -106,6 +65,8 @@ def index(request):
 
 
 def info(request):
+    if not request.user.has_perm("brunch.administreaza_site"):
+        return interzis(request, mesaj="Nu ai voie să vezi informațiile despre server.")
     accesare = inregistreaza_accesare(request)
     mod = request.GET.get("data", "")
     return render(request, "brunch/info.html", {
@@ -124,14 +85,17 @@ CAMPURI = ["id", "ip_client", "url", "parametri", "data"]
 
 
 def log(request):
+    if not request.user.has_perm("brunch.administreaza_site"):
+        return interzis(request, mesaj="Nu ai voie să vezi jurnalul accesărilor.")
     inregistreaza_accesare(request)
-    selectate = list(ACCESARI)
+    accesari = list(Accesare.objects.order_by("pk"))
+    selectate = list(accesari)
     erori = []
 
     if "iduri" in request.GET:
         selectate = []
         iduri_afisate = set()
-        dupa_id = {accesare.id: accesare for accesare in ACCESARI}
+        dupa_id = {accesare.id: accesare for accesare in accesari}
         for grup in request.GET.getlist("iduri"):
             for valoare in grup.split(","):
                 try:
@@ -154,11 +118,11 @@ def log(request):
             erori.append("Parametrul ultimele trebuie să fie un număr întreg nenegativ.")
             selectate = []
         else:
-            k = len(ACCESARI)
+            k = len(accesari)
             if n > k:
                 erori.append(f"Exista doar {k} accesari fata de {n} accesari cerute")
             # Pastram ordinea din iduri.
-            ultimele_iduri = {a.id for a in ACCESARI[-n:]} if n else set()
+            ultimele_iduri = {a.id for a in accesari[-n:]} if n else set()
             selectate = [a for a in selectate if a.id in ultimele_iduri]
 
     coloane = []
@@ -178,24 +142,24 @@ def log(request):
         for camp in coloane:
             valoare = getattr(accesare, camp)
             if camp == "data":
-                valoare = formateaza_data(valoare, "%A, %-d %B %Y %H:%M:%S")
+                valoare = formateaza_data(timezone.localtime(valoare), "%A, %-d %B %Y %H:%M:%S")
             valori.append(valoare)
         randuri.append({"id": accesare.id, "valori": valori})
 
     # Includem si paginile cu zero accesari.
     numarari = {cale: 0 for cale in PAGINI}
-    for accesare in ACCESARI:
+    for accesare in accesari:
         cale = accesare.pagina()
         numarari[cale] = numarari.get(cale, 0) + 1
     minim, maxim = min(numarari.values()), max(numarari.values())
     putine = [PAGINI.get(cale, cale) for cale, nr in numarari.items() if nr == minim]
     multe = [PAGINI.get(cale, cale) for cale, nr in numarari.items() if nr == maxim]
-    detalii = [{"id": a.id, "moment": formateaza_data(a.data, "%A, %-d %B %Y %H:%M:%S")}
+    detalii = [{"id": a.id, "moment": formateaza_data(timezone.localtime(a.data), "%A, %-d %B %Y %H:%M:%S")}
                for a in selectate]
     return render(request, "brunch/log.html", {
         "accesari": selectate, "erori": erori, "coloane": coloane, "randuri": randuri,
         "mod": request.GET.get("accesari", ""), "detalii": detalii,
-        "total": len(ACCESARI), "parametri": list(request.GET),
+        "total": len(accesari), "parametri": list(request.GET),
         "nr_parametri": sum(len(request.GET.getlist(nume)) for nume in request.GET),
         "putine": putine, "multe": multe, "minim": minim, "maxim": maxim,
     })
@@ -203,10 +167,12 @@ def log(request):
 
 def detaliu_accesare(request, id):
     inregistreaza_accesare(request)
-    for accesare in ACCESARI:
-        if accesare.id == int(id):
-            return render(request, "brunch/accesare.html", {"accesare": accesare})
-    raise Http404("Accesarea cerută nu există în sesiunea curentă.")
+    if not request.user.has_perm("brunch.administreaza_site"):
+        return interzis(request, mesaj="Nu ai voie să vezi detaliile accesărilor.")
+    accesare = Accesare.objects.filter(pk=id).first()
+    if not accesare:
+        raise Http404("Accesarea cerută nu există.")
+    return render(request, "brunch/accesare.html", {"accesare": accesare})
 
 
 def despre(request):

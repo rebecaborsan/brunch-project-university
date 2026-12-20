@@ -1,0 +1,31 @@
+{% extends "brunch/baza.html" %}
+{% block title %}{{ produs.nume }} · Brunch &amp; Bloom{% endblock %}
+{% block content %}
+<section>
+  <h1>{{ produs.nume }}</h1>
+  <div class="detaliu-produs">{% include "brunch/imagine_produs.html" %}</div>
+  {% include "brunch/atribute_produs.html" %}
+  <p>{{ produs.descriere|default_if_none:"" }}</p>
+  <dl>
+    <dt>Ingrediente</dt><dd>{% for ingredient in produs.ingrediente.all %}{{ ingredient.nume }}{% if ingredient.alergen %} (alergen){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</dd>
+    <dt>Calorii</dt><dd>{{ produs.calorii }} kcal</dd>
+    <dt>Tip</dt><dd>{{ produs.get_tip_display }}</dd>
+    <dt>Vegetarian</dt><dd>{{ produs.vegetarian|yesno:"Da,Nu" }}</dd>
+    <dt>Disponibil</dt><dd>{{ produs.disponibil|yesno:"Da,Nu" }}</dd>
+    <dt>Stoc</dt><dd>{{ produs.stoc }}</dd>
+    <dt>Data lansării</dt><dd>{{ produs.data_lansare|default_if_none:"-" }}</dd>
+    <dt>Data adăugării</dt><dd>{{ produs.data_adaugare }}</dd>
+  </dl>
+</section>
+<section>
+  <h2>Produse din aceeași categorie</h2>
+  <div class="catalog coloane-3">
+    {% for similar in similare %}
+      <a class="card-produs" href="{{ similar.get_absolute_url }}">
+        {% include "brunch/imagine_produs.html" with produs=similar %}
+        <strong>{{ similar.nume }}</strong><br>{{ similar.pret }} lei
+      </a>
+    {% empty %}<p>Acesta este singurul produs din categorie.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

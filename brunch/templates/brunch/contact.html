@@ -1,0 +1,38 @@
+{% extends "brunch/baza.html" %}
+{% load static %}
+{% block title %}Contact · Brunch &amp; Bloom{% endblock %}
+{% block content %}
+<section>
+  <h1>Contact</h1>
+  <form method="post" enctype="multipart/form-data" id="contact">
+    {% csrf_token %}
+    {{ formular.non_field_errors }}{{ formular.cod.errors }}{{ formular.cod }}
+    <div class="contact-rand">
+      {% include "brunch/camp.html" with camp=formular.nume %}
+      {% include "brunch/camp.html" with camp=formular.prenume %}
+    </div>
+    {% include "brunch/camp.html" with camp=formular.cnp %}
+    <output id="contor-cnp" for="id_cnp" aria-live="polite"></output>
+    {% include "brunch/camp.html" with camp=formular.data_nasterii %}
+    <div class="contact-rand">
+      {% include "brunch/camp.html" with camp=formular.email %}
+      {% include "brunch/camp.html" with camp=formular.confirmare_email %}
+    </div>
+    {% include "brunch/camp.html" with camp=formular.telefon %}
+    {% include "brunch/camp.html" with camp=formular.tip %}
+    {% include "brunch/camp.html" with camp=formular.departament %}
+    {% include "brunch/camp.html" with camp=formular.subiect %}
+    {% include "brunch/camp.html" with camp=formular.zile %}
+    {% include "brunch/camp.html" with camp=formular.mesaj %}
+    {% include "brunch/camp.html" with camp=formular.imagine_1 %}
+    {% include "brunch/camp.html" with camp=formular.imagine_2 %}
+    {% include "brunch/camp.html" with camp=formular.imagine_3 %}
+    <p id="maxim-imagini" hidden>Ai adăugat numărul maxim de imagini.</p>
+    {% include "brunch/camp.html" with camp=formular.acord %}
+    <button id="trimite-contact">Trimite mesajul</button>
+    <button type="reset">Resetează</button>
+  </form>
+  {{ optiuni_departamente|json_script:"departamente-dupa-tip" }}
+  <script src="{% static 'brunch/js/contact.js' %}" defer></script>
+</section>
+{% endblock %}

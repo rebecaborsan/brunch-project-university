@@ -1,0 +1,8 @@
+{{ promotie.subiect }}
+
+Băuturile din meniul nostru au acum un preț special.
+Categoria: {{ categorie.nume }}
+{{ promotie.mesaj }}
+
+Reducere: {{ promotie.reducere }}%
+Oferta expiră la {{ promotie.data_expirare|date:"j F Y, H:i" }}.

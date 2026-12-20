@@ -37,16 +37,45 @@
             <li><a href="{% url 'brunch:cos_virtual' %}">Coș virtual</a></li>
           </ul>
         </li>
+        {% if categorii_meniu %}
+        <li><a href="{% url 'brunch:produse' %}">Categorii</a>
+          <ul class="submenu">
+            {% for categorie_meniu in categorii_meniu %}
+            <li><a href="{{ categorie_meniu.get_absolute_url }}">{{ categorie_meniu.nume }}</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+        {% endif %}
+        {% if perms.brunch.administreaza_site %}
         <li><a href="{% url 'brunch:info' %}">Informații</a>
           <ul class="submenu">
             <li><a href="{% url 'brunch:info' %}">Informații despre server</a></li>
             <li><a href="{% url 'brunch:log' %}">Jurnalul accesărilor</a></li>
           </ul>
         </li>
+        {% endif %}
+        {% if perms.brunch.add_preparat %}<li><a href="{% url 'brunch:adauga_produs' %}">Adaugă produs</a></li>{% endif %}
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'brunch:profil' %}">Contul meu</a>
+            <ul class="submenu">
+              {% if perms.brunch.administreaza_site %}<li><a href="{% url 'brunch:promotii' %}">Promoții</a></li>{% endif %}
+              {% if perms.brunch.citeste_mesaje %}<li><a href="{% url 'brunch:mesaje' %}">Mesaje</a></li>{% endif %}
+              <li><form method="post" action="{% url 'brunch:logout' %}">{% csrf_token %}<button>Deconectare</button></form></li>
+            </ul>
+          </li>
+        {% else %}
+          <li><a href="{% url 'brunch:login' %}">Autentificare</a></li>
+          <li><a href="{% url 'brunch:inregistrare' %}">Cont nou</a></li>
+        {% endif %}
       </ul>
     </nav>
   </header>
-  <main>{% block content %}{% endblock %}</main>
+  <main>
+    {% if messages %}<ul class="mesaje" aria-live="polite">
+      {% for message in messages %}<li class="mesaj {{ message.tags }}">{% if "lipsa-profil" in message.tags %}{{ message|safe }}{% else %}{{ message }}{% endif %}</li>{% endfor %}
+    </ul>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
   <footer>
     <div><strong>{{ firma.nume }}</strong><br>{{ firma.specific }}<br>Din {{ firma.an_infiintare }}</div>
     <div>{{ firma.adresa }}<br>{{ firma.telefon }}<br>{{ firma.email }}</div>

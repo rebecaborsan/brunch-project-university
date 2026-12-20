@@ -1,0 +1,6 @@
+{% load static %}
+{% if produs.imagine %}
+  <img class="imagine-produs" src="{{ produs.imagine.url }}" alt="{{ produs.nume }}">
+{% else %}
+  <img class="imagine-produs" src="{% static 'brunch/imagini/imagine_indisponibila.svg' %}" alt="Imagine indisponibilă">
+{% endif %}

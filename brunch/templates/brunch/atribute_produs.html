@@ -1,0 +1,4 @@
+<p><a href="{{ produs.categorie.get_absolute_url }}">{% include "brunch/eticheta_categorie.html" with categorie=produs.categorie %}</a></p>
+<p>{{ produs.pret }} lei · {{ produs.gramaj }} {% if produs.tip == "bautura" %}ml{% else %}g{% endif %}</p>
+{% if produs.stoc < stoc_min %}<p class="atentie">Stoc limitat</p>{% endif %}
+{% if taguri %}<p>{% for tag, link in taguri %}<a class="tag" href="{{ link }}">{{ tag }}</a> {% endfor %}</p>{% endif %}

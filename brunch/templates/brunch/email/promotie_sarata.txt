@@ -1,0 +1,8 @@
+{{ promotie.subiect }}
+
+Încearcă preparatele sărate pe care le-ai descoperit în meniul nostru.
+Categoria: {{ categorie.nume }}
+{{ promotie.mesaj }}
+
+Reducere: {{ promotie.reducere }}%
+Oferta expiră la {{ promotie.data_expirare|date:"j F Y, H:i" }}.

@@ -15,3 +15,10 @@ ADMIN_LOCAL.txt
 *.log
 *.sql.gz
 *.dump
+backup/
+brunch/Mesaje_nerezolvate/
+arhive_accesari/
+emailuri_locale/
+jurnale/
+CONTURI_DEMO.local
+.cheie_django

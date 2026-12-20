@@ -1,6 +1,13 @@
 {% extends 'brunch/baza.html' %}
 {% load static %}
 {% block content %}
+{% if user.is_authenticated %}
+<form method="post" action="{% url 'brunch:activeaza_oferta' %}" id="banner-oferta" hidden>
+  {% csrf_token %}<button>Oferta reducere 50%</button>
+</form>
+<script src="{% static 'brunch/js/oferta.js' %}" defer></script>
+{% endif %}
+
 <section class="hero" id="bun-venit">
   <div class="hero-copy">
     <p class="eyebrow">UN PIC DE SOARE ÎN FIECARE ZI</p>
