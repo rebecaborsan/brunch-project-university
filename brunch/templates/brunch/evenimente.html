@@ -1,0 +1,9 @@
+{% extends "brunch/baza.html" %}
+{% block title %}Evenimente · Brunch &amp; Bloom{% endblock %}
+{% block content %}
+<section class="info-card">
+  <h1>Evenimente</h1>
+  <p>Pentru întrebări despre un brunch de grup, trimite-ne un mesaj cu data și numărul de persoane.</p>
+  <a class="button" href="{% url 'brunch:contact' %}">Contactează localul</a>
+</section>
+{% endblock %}

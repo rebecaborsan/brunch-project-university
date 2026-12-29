@@ -1,0 +1,12 @@
+{% extends "brunch/baza.html" %}
+{% block title %}Evaluare · Brunch &amp; Bloom{% endblock %}
+{% block content %}
+<section class="info-card">
+  <h1>Evaluare preparat</h1>
+  {% if mesaj %}<p>{{ mesaj }}</p>
+  {% else %}
+    <p>Confirmă nota <strong>{{ nota }}/5</strong> pentru <a href="{{ produs.get_absolute_url }}">{{ produs.nume }}</a>.</p>
+    <form method="post" action="?nota={{ nota }}">{% csrf_token %}<button>Trimite nota</button></form>
+  {% endif %}
+</section>
+{% endblock %}

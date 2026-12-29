@@ -1,9 +1,11 @@
 {% extends "brunch/baza.html" %}
+{% load brunch_catalog %}
 {% block title %}{{ categorie.nume|default:"Produse" }} · Brunch &amp; Bloom{% endblock %}
 {% block content %}
 <section>
   {% if categorie %}<h1>{% include "brunch/eticheta_categorie.html" %}</h1><p>{{ categorie.descriere|default_if_none:"" }}</p>
   {% else %}<h1>Produse</h1>{% endif %}
+  {% produsul_zilei %}
   <form method="get" class="filtre">
     {{ formular.as_p }}
     {% for camp, valoare in filtre_pastrate %}<input type="hidden" name="{{ camp }}" value="{{ valoare }}">{% endfor %}
@@ -30,16 +32,32 @@
   {% if activi %}<p>Taguri active {% for tag, link in activi %}<a class="tag" href="{{ link }}" aria-label="Elimină {{ tag }}">{{ tag }} ×</a> {% endfor %}</p>{% endif %}
   <p>Se afișează produsele între {{ pagina.start_index }} și {{ pagina.end_index }} din {{ pagina.paginator.count }} produse.</p>
   {% include "brunch/paginare.html" %}
+  {% if carduri %}<p><a href="{{ mod_afisare }}">{% if tabel %}Afișează cardurile{% else %}Afișează tabelul{% endif %}</a></p>{% endif %}
+  {% if tabel and carduri %}
+  <div class="table-scroll"><table class="tabel-catalog">
+    <thead><tr><th scope="col">Preparat</th><th scope="col">Preț și stoc</th><th scope="col">Coș virtual</th></tr></thead>
+    <tbody>{% for produs, taguri in carduri %}
+      <tr class="{% if not produs.stoc or not produs.disponibil %}indisponibil{% endif %}">
+        <th scope="row"><a href="{{ produs.get_absolute_url }}">{{ produs.nume }}</a></th>
+        <td>{% include "brunch/atribute_produs.html" %}</td>
+        <td>{% include "brunch/comenzi_cos.html" %}</td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}
   <div class="catalog coloane-{{ coloane }}">
     {% for produs, taguri in carduri %}
-      <article class="card-produs{% if produs.stoc < stoc_min %} stoc-limitat{% endif %}">
+      <article class="card-produs{% if produs.stoc < stoc_min %} stoc-limitat{% endif %}{% if not produs.stoc or not produs.disponibil %} indisponibil{% endif %}">
         {% include "brunch/imagine_produs.html" %}
         <h2><a href="{{ produs.get_absolute_url }}">{{ produs.nume }}</a></h2>
         {% include "brunch/atribute_produs.html" %}
         {% if produs.vegetarian %}<p>Vegetarian</p>{% endif %}
+        {% include "brunch/comenzi_cos.html" %}
       </article>
     {% endfor %}
   </div>
+  {% endif %}
   {% include "brunch/paginare.html" %}
 </section>
+{% vizualizate_astazi %}
 {% endblock %}

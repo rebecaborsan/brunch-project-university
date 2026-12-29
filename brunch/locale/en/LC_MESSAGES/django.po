@@ -1,0 +1,42 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Brunch & Bloom\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Meniu de sezon"
+msgstr "Seasonal menu"
+
+msgid "Limba meniului"
+msgstr "Menu language"
+
+msgid "Preparate de brunch disponibile pentru ridicare."
+msgstr "Brunch dishes available for pickup."
+
+msgid "Ora locală"
+msgstr "Local time"
+
+msgid "Preparate disponibile"
+msgstr "Available dishes"
+
+msgid "Preț"
+msgstr "Price"
+
+msgid "Porție"
+msgstr "Serving size"
+
+msgid "Stoc"
+msgstr "Stock"
+
+msgid "Vegetarian"
+msgstr "Vegetarian"
+
+msgid "Vezi preparatul"
+msgstr "View dish"
+
+msgid "Nu avem preparate disponibile momentan."
+msgstr "No dishes are available right now."
+
+msgid "Toate produsele"
+msgstr "All products"

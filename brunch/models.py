@@ -225,6 +225,11 @@ class Comanda(models.Model):
     produse = models.ManyToManyField(Preparat, through="LinieComanda")
     data_inregistrarii = models.DateTimeField(default=timezone.now)
     data_ridicarii = models.DateTimeField()
+    cheie_cumparare = models.UUIDField(null=True, unique=True, editable=False)
+    destinatar_factura = models.EmailField(blank=True, editable=False)
+    cale_factura = models.CharField(max_length=220, blank=True, editable=False)
+    factura_trimisa = models.BooleanField(default=False, editable=False)
+    adresa_site = models.URLField(max_length=350, blank=True, editable=False)
     status = models.CharField(max_length=12, choices=[
         ("noua", "Nouă"), ("pregatita", "Pregătită"), ("ridicata", "Ridicată"), ("anulata", "Anulată"),
     ], default="noua")
@@ -314,6 +319,7 @@ class Accesare(models.Model):
     ip_client = models.CharField(max_length=45)
     url = models.URLField(max_length=2048)
     parametri = models.JSONField(default=dict, blank=True)
+    comenzi_sql = models.JSONField(default=list, blank=True)
     data = models.DateTimeField(default=timezone.now, db_index=True)
 
     def lista_parametri(self):
@@ -344,3 +350,25 @@ class Accesare(models.Model):
 class ExecutieProgramata(models.Model):
     nume = models.CharField(max_length=60, unique=True)
     ultima_fereastra = models.CharField(max_length=40)
+
+
+class Nota(Evaluare):
+    # Folosim acelasi tabel si aceleasi restrictii pentru toate evaluarile.
+    class Meta:
+        proxy = True
+        verbose_name = "notă"
+        verbose_name_plural = "note"
+
+
+class CerereFeedback(models.Model):
+    utilizator = models.ForeignKey(User, on_delete=models.CASCADE)
+    preparat = models.ForeignKey(Preparat, on_delete=models.CASCADE)
+    origine = models.DateTimeField()
+    urmatoarea = models.DateTimeField(db_index=True)
+    luna = models.PositiveIntegerField(default=1)
+    adresa_site = models.URLField(max_length=350)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["utilizator", "preparat"], name="feedback_utilizator_preparat"),
+        ]

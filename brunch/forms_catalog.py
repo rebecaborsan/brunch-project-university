@@ -46,7 +46,7 @@ class FiltrePreparate(forms.Form):
     def __init__(self, *args, categorie=None, **kwargs):
         self.categorie = categorie
         super().__init__(*args, **kwargs)
-        self.initial.update(pe_pagina=6, coloane=3)
+        self.initial.setdefault("coloane", 3)
         if categorie:
             self.initial["categorie"] = categorie.pk
             self.fields["categorie"].widget = forms.HiddenInput(attrs={"readonly": True})

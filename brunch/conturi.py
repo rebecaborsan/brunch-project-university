@@ -1,3 +1,10 @@
+from uuid import uuid4
+
+from django.core.cache import cache
+from django.views.decorators.cache import cache_page, never_cache
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.vary import vary_on_cookie
+
 import logging
 import secrets
 import string
@@ -190,7 +197,10 @@ def autentificare(request):
                     request.session.set_expiry(86400 if formular.cleaned_data["retine"] else 0)
                     request.session.pop("retrimite_confirmare", None)
                     request.session.pop("cere_deblocare", None)
-                    retine_profil(request)
+                    retine_profil(request, versiune_profil(utilizator.pk))
+                    destinatie = request.GET.get("next", "")
+                    if url_has_allowed_host_and_scheme(destinatie, {request.get_host()}, require_https=request.is_secure()):
+                        return redirect(destinatie)
                     return redirect("brunch:profil")
     return render(request, "brunch/login.html", {
         "formular": formular, "titlu": "Autentificare", "buton": "Conectează-te",
@@ -258,9 +268,14 @@ def iesire(request):
     return redirect("brunch:index")
 
 
-def retine_profil(request):
+def versiune_profil(pk):
+    return cache.get_or_set(f"profil-versiune:{pk}", lambda: uuid4().hex, timeout=None)
+
+
+def retine_profil(request, versiune):
     utilizator = request.user
     profil = getattr(utilizator, "profil", None)
+    request.session["profil_versiune"] = versiune
     request.session["profil"] = {
         "Nume de utilizator": utilizator.username, "Prenume": utilizator.first_name,
         "Nume": utilizator.last_name, "E-mail": utilizator.email, "Telefon": utilizator.telefon,
@@ -269,11 +284,25 @@ def retine_profil(request):
     }
 
 
-@login_required
-def profil(request):
-    if "profil" not in request.session:
-        retine_profil(request)
+@vary_on_cookie
+def afiseaza_profil(request):
     return render(request, "brunch/profil.html", {"date_profil": request.session["profil"]})
+
+
+@login_required
+@never_cache
+def profil(request):
+    from .context_processors import inchidere_relatii
+
+    versiune = versiune_profil(request.user.pk)
+    if request.session.get("profil_versiune") != versiune or "profil" not in request.session:
+        retine_profil(request, versiune)
+
+    # Mesajele se consuma o singura data. Footerul depinde de ora si de IP.
+    if len(messages.get_messages(request)):
+        return afiseaza_profil(request)
+    prefix = f"profil:{request.user.pk}:{versiune}:{request.ip_client}:{timezone.localdate().year}:{inchidere_relatii()}"
+    return cache_page(5 * 24 * 60 * 60, key_prefix=prefix)(afiseaza_profil)(request)
 
 
 @login_required
@@ -290,7 +319,7 @@ def actualizeaza_profil(request):
                     utilizator.reconfirmare_email = True
                     utilizator.save(update_fields=["email_confirmat", "reconfirmare_email"])
                     confirma_prin_email(request, utilizator)
-            retine_profil(request)
+            retine_profil(request, versiune_profil(utilizator.pk))
             messages.success(request, "Datele profilului au fost actualizate.")
             if utilizator.email != email_anterior:
                 logout(request)

@@ -1,3 +1,5 @@
+from .facturi import retrimite_facturi
+from .feedback import solicita_feedback
 import json
 import logging
 import os
@@ -94,7 +96,7 @@ def arhiveaza_accesari():
     limita = timezone.now() - timedelta(days=settings.ACCESARI_VECHI_ZILE)
     with transaction.atomic():
         selectate = Accesare.objects.select_for_update().filter(data__lt=limita).order_by("pk")
-        randuri = list(selectate.values("id", "ip_client", "url", "parametri", "data"))
+        randuri = list(selectate.values("id", "ip_client", "url", "parametri", "data", "comenzi_sql"))
         if not randuri:
             return
         folder.mkdir(parents=True, mode=0o700, exist_ok=True)
@@ -136,6 +138,8 @@ def arhiveaza_accesari():
 
 def taskuri_programate():
     return [
+        (every().minute, solicita_feedback),
+        (every().minute, retrimite_facturi),
         (every(settings.CURATA_CONTURI_LA_MINUTE).minute, sterge_conturi_neconfirmate),
         (every().saptamanal(settings.NEWSLETTER_ZI).la(settings.NEWSLETTER_ORA), newsletter),
         (every(settings.CURATA_INCERCARI_LA_MINUTE).minute, curata_incercari),

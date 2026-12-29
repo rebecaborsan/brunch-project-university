@@ -1,0 +1,8 @@
+{% load brunch_jurnal %}
+{% sql_accesare accesare as comenzi %}
+<details class="comenzi-sql">
+  <summary>{{ comenzi|length }} comenzi SQL</summary>
+  <ol>{% for comanda in comenzi %}
+    <li><code>{{ comanda.sql }}</code> <strong>{{ comanda.time }} s</strong></li>
+  {% endfor %}</ol>
+</details>

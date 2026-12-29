@@ -1,4 +1,8 @@
+{% load brunch_catalog %}
 <p><a href="{{ produs.categorie.get_absolute_url }}">{% include "brunch/eticheta_categorie.html" with categorie=produs.categorie %}</a></p>
-<p>{{ produs.pret }} lei · {{ produs.gramaj }} {% if produs.tip == "bautura" %}ml{% else %}g{% endif %}</p>
-{% if produs.stoc < stoc_min %}<p class="atentie">Stoc limitat</p>{% endif %}
+<p>{% pret_euro %}Preț: {{ produs.pret }} RON{% endpret_euro %} · {{ produs.gramaj }} {% if produs.tip == "bautura" %}ml{% else %}g{% endif %}</p>
+<p>Stoc: <strong>{{ produs.stoc }}</strong>
+  {% if not produs.stoc or not produs.disponibil %}<span class="atentie">· Indisponibil</span>
+  {% elif produs.stoc < stoc_min %}<span class="atentie">· Stoc limitat</span>{% endif %}
+</p>
 {% if taguri %}<p>{% for tag, link in taguri %}<a class="tag" href="{{ link }}">{{ tag }}</a> {% endfor %}</p>{% endif %}

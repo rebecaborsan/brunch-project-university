@@ -7,5 +7,6 @@ class BrunchConfig(AppConfig):
 
     def ready(self):
         from django.db.models.signals import post_migrate
+        from . import cache_site, feedback
         from .roluri import creeaza_roluri
         post_migrate.connect(creeaza_roluri, sender=self, dispatch_uid="brunch.roluri")

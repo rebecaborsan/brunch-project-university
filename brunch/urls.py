@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from . import catalog, contact, conturi, permisiuni, views
+from . import catalog, contact, conturi, cos, feedback, permisiuni, views
 from .promotii import promotii
 
 
@@ -18,9 +18,13 @@ urlpatterns = [
     path("contact", contact.contact, name="contact"),
     path("mesaje", contact.mesaje_contact, name="mesaje"),
     path("mesaje/imagini/<slug:cod>/<str:nume>", contact.imagine_mesaj, name="imagine_mesaj"),
-    path("cos_virtual", views.in_lucru, name="cos_virtual"),
-    path("meniu_sezon", views.in_lucru, name="meniu_sezon"),
-    path("evenimente", views.in_lucru, name="evenimente"),
+    path("cos_virtual", cos.cos_virtual, name="cos_virtual"),
+    path("cos_virtual/articole", cos.articole_cos, name="articole_cos"),
+    path("cos_virtual/cumpara", cos.cumpara, name="cumpara"),
+    path("produse/<int:id>/evaluare", feedback.evalueaza, name="evalueaza"),
+    path("meniu_sezon", catalog.meniu_sezon, name="meniu_sezon"),
+    path("en/seasonal-menu", catalog.meniu_sezon, {"limba": "en"}, name="meniu_sezon_en"),
+    path("evenimente", views.evenimente, name="evenimente"),
     path("inregistrare", conturi.inregistrare, name="inregistrare"),
     path("login", conturi.autentificare, name="login"),
     path("logout", conturi.iesire, name="logout"),

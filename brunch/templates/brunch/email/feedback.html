@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ro">
+<body style="color:#29382d;background:#faf5eb;font-family:Arial,sans-serif;padding:24px">
+<h1>Cum ți s-a părut {{ produs.nume }}?</h1>
+<p>Alege o notă de la 1 la 5 pentru preparatul cumpărat.</p>
+{% for nota, url in linkuri %}
+<a href="{{ url }}" aria-label="Nota {{ nota }} din 5" style="display:inline-block;width:48px;height:53px;position:relative;text-decoration:none;text-align:center;line-height:48px">
+  <span aria-hidden="true" style="font-size:46px;color:#edab51">★</span>
+  <span style="position:absolute;left:0;top:2px;width:100%;font-size:14px;color:#29382d;font-weight:bold">{{ nota }}</span>
+</a>
+{% endfor %}
+</body>
+</html>

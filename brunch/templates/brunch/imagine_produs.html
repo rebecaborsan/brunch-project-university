@@ -1,6 +1,11 @@
-{% load static %}
+{% load static brunch_catalog %}
 {% if produs.imagine %}
-  <img class="imagine-produs" src="{{ produs.imagine.url }}" alt="{{ produs.nume }}">
+  <img class="imagine-produs" src="{{ produs.imagine.url }}" alt="{{ alt_produs|default:produs.nume }}" loading="lazy">
 {% else %}
-  <img class="imagine-produs" src="{% static 'brunch/imagini/imagine_indisponibila.svg' %}" alt="Imagine indisponibilă">
+  {% fotografie_catalog produs as fotografie %}
+  {% if fotografie %}
+    <img class="imagine-produs" src="{% static 'brunch/imagini/catalog/'|add:fotografie %}" alt="{{ alt_produs|default:produs.nume }}" loading="lazy">
+  {% else %}
+    <img class="imagine-produs" src="{% static 'brunch/imagini/imagine_indisponibila.svg' %}" alt="" loading="lazy">
+  {% endif %}
 {% endif %}

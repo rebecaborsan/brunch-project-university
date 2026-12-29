@@ -1,6 +1,6 @@
-{% load static %}
+{% load static cache %}
 <!doctype html>
-<html lang="ro">
+<html lang="{% block limba %}ro{% endblock %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="{% static 'brunch/css/nav.css' %}">
 </head>
 <body>
-  <header class="header">
+  <header class="header"{% if limba_meniu == "en" %} lang="ro"{% endif %}>
     <a class="brand" href="{% url 'brunch:index' %}"><span class="brand-mark" aria-hidden="true">✳</span> Brunch &amp; Bloom</a>
     <nav aria-label="Navigare principală">
       <ul class="menu">
@@ -37,6 +37,7 @@
             <li><a href="{% url 'brunch:cos_virtual' %}">Coș virtual</a></li>
           </ul>
         </li>
+        {% cache 3600 categorii_meniu %}
         {% if categorii_meniu %}
         <li><a href="{% url 'brunch:produse' %}">Categorii</a>
           <ul class="submenu">
@@ -46,6 +47,8 @@
           </ul>
         </li>
         {% endif %}
+        {% endcache %}
+        {% cache 3600 meniu_informatii perms.brunch.administreaza_site %}
         {% if perms.brunch.administreaza_site %}
         <li><a href="{% url 'brunch:info' %}">Informații</a>
           <ul class="submenu">
@@ -54,6 +57,7 @@
           </ul>
         </li>
         {% endif %}
+        {% endcache %}
         {% if perms.brunch.add_preparat %}<li><a href="{% url 'brunch:adauga_produs' %}">Adaugă produs</a></li>{% endif %}
         {% if user.is_authenticated %}
           <li><a href="{% url 'brunch:profil' %}">Contul meu</a>
@@ -76,10 +80,17 @@
     </ul>{% endif %}
     {% block content %}{% endblock %}
   </main>
-  <footer>
+  <footer{% if limba_meniu == "en" %} lang="ro"{% endif %}>
     <div><strong>{{ firma.nume }}</strong><br>{{ firma.specific }}<br>Din {{ firma.an_infiintare }}</div>
-    <div>{{ firma.adresa }}<br>{{ firma.telefon }}<br>{{ firma.email }}</div>
+    <div><span aria-hidden="true">⌖</span> {{ firma.adresa }}<br>
+      <span aria-hidden="true">☎</span> <a href="tel:{{ firma.telefon }}">{{ firma.telefon }}</a><br>
+      <span aria-hidden="true">✉</span> <a href="mailto:{{ firma.email }}">{{ firma.email }}</a></div>
     <div>Adresa IP: {{ request.ip_client }}<br>&copy; {{ an_curent }} {{ firma.nume }}<br>Toate drepturile rezervate.</div>
+    <p class="relatii-clienti"><span aria-hidden="true">◷</span>
+      {% if ora_inchidere_relatii %}Puteți contacta azi departamentul „Relații cu clienții” până la ora {{ ora_inchidere_relatii }}.
+      {% else %}Serviciul „Relații cu clienții” este indisponibil la această oră.{% endif %}
+    </p>
   </footer>
+  <script src="{% static 'brunch/js/cos.js' %}" defer></script>
 </body>
 </html>

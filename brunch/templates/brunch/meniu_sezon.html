@@ -1,0 +1,32 @@
+{% extends "brunch/baza.html" %}
+{% load i18n tz %}
+{% block limba %}{{ limba_meniu }}{% endblock %}
+{% block title %}{% translate "Meniu de sezon" %} · Brunch &amp; Bloom{% endblock %}
+{% block content %}
+<section>
+  <h1>{% translate "Meniu de sezon" %}</h1>
+  <nav class="selector-limba" aria-label="{% translate 'Limba meniului' %}">
+    <a href="{% url 'brunch:meniu_sezon' %}" lang="ro" hreflang="ro"{% if limba_meniu == 'ro' %} aria-current="page"{% endif %}>Română</a>
+    <a href="{% url 'brunch:meniu_sezon_en' %}" lang="en" hreflang="en"{% if limba_meniu == 'en' %} aria-current="page"{% endif %}>English</a>
+  </nav>
+  <p>{% translate "Preparate de brunch disponibile pentru ridicare." %}</p>
+  <p>{% translate "Ora locală" %} <strong>{% localtime off %}<time datetime="{{ ora|date:'c' }}">{{ ora|date:"H:i" }}</time>{% endlocaltime %}</strong> ({{ fus }})</p>
+  <h2>{% translate "Preparate disponibile" %}</h2>
+  <div class="catalog coloane-3">
+    {% for produs, nume in produse %}
+    <article class="card-produs">
+      {% include "brunch/imagine_produs.html" with alt_produs=nume %}
+      <h3>{{ nume }}</h3>
+      <dl>
+        <dt>{% translate "Preț" %}</dt><dd>{{ produs.pret }} RON</dd>
+        <dt>{% translate "Porție" %}</dt><dd>{{ produs.gramaj }} {% if produs.tip == 'bautura' %}ml{% else %}g{% endif %}</dd>
+        <dt>{% translate "Stoc" %}</dt><dd>{{ produs.stoc }}</dd>
+      </dl>
+      {% if produs.vegetarian %}<p>{% translate "Vegetarian" %}</p>{% endif %}
+      <a href="{{ produs.get_absolute_url }}">{% translate "Vezi preparatul" %}</a>
+    </article>
+    {% empty %}<p>{% translate "Nu avem preparate disponibile momentan." %}</p>{% endfor %}
+  </div>
+  <p><a href="{% url 'brunch:produse' %}">{% translate "Toate produsele" %}</a></p>
+</section>
+{% endblock %}

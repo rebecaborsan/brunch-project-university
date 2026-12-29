@@ -1,0 +1,10 @@
+{% if vizualizate %}<section class="vizualizate">
+  <h2>Văzute astăzi</h2>
+  <ul class="catalog coloane-3">
+    {% for produs in vizualizate %}
+    <li class="card-produs"><a href="{{ produs.get_absolute_url }}">
+      {% include "brunch/imagine_produs.html" %}<strong>{{ produs.nume }}</strong>
+    </a><br>{{ produs.pret }} RON</li>
+    {% endfor %}
+  </ul>
+</section>{% endif %}

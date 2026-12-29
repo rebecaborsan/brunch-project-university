@@ -1,0 +1,13 @@
+<div class="comenzi-cos" data-cos-produs="{{ produs.pk }}" data-stoc="{% if produs.disponibil %}{{ produs.stoc }}{% else %}0{% endif %}">
+  {% if produs.stoc and produs.disponibil %}
+  <button type="button" data-cos-actiune="adauga">Adaugă în coș</button>
+  {% endif %}
+  <span class="marca-cos" data-cos-marca hidden>✓ În coș</span>
+  <div class="cantitate-cos" data-cos-cantitate hidden>
+    <button type="button" data-cos-actiune="minus" aria-label="Scade cantitatea">−</button>
+    <input type="number" step="1" min="0" inputmode="numeric" aria-label="Cantitate pentru {{ produs.nume }}">
+    <button type="button" data-cos-actiune="plus" aria-label="Crește cantitatea">+</button>
+    <button type="button" data-cos-actiune="sterge">Șterge</button>
+  </div>
+  <p class="atentie" data-cos-eroare role="status" hidden></p>
+</div>

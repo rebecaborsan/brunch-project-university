@@ -1,0 +1,5 @@
+Cum ți s-a părut {{ produs.nume }}?
+
+Alege o notă de la 1 la 5 pentru preparatul cumpărat.
+{% for nota, url in linkuri %}{{ nota }}: {{ url }}
+{% endfor %}

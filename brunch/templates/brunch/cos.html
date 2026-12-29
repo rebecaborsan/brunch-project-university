@@ -1,0 +1,38 @@
+{% extends "brunch/baza.html" %}
+{% block title %}Coș virtual · Brunch &amp; Bloom{% endblock %}
+{% block content %}
+<section id="cos-virtual" data-articole="{% url 'brunch:articole_cos' %}">
+  <h1>Coș virtual</h1>
+  <noscript><p>Activează JavaScript pentru a folosi coșul.</p></noscript>
+  <p data-cos-stare role="status">Se încarcă produsele…</p>
+  <div data-cos-listare hidden>
+    <label for="ordine-cos">Sortează după</label>
+    <select id="ordine-cos"><option value="nume">Nume</option><option value="pret">Preț unitar</option></select>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Produs</th><th scope="col">Preț unitar</th><th scope="col">Cantitate</th><th scope="col">Subtotal</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="total-cos"><span>Produse <strong data-cos-numar></strong></span><span>Total <strong data-cos-total></strong></span></p>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'brunch:cumpara' %}" id="cumpara-cos">
+        {% csrf_token %}<button type="submit">Cumpără</button>
+      </form>
+    {% else %}
+      <a class="button" href="{% url 'brunch:login' %}?next={% url 'brunch:cos_virtual' %}">Autentifică-te pentru a cumpăra</a>
+    {% endif %}
+  </div>
+  <template id="rand-cos">
+    <tr>
+      <th scope="row"><a></a><p class="atentie" data-cos-eroare role="status" hidden></p></th>
+      <td data-cos-pret></td>
+      <td><div class="cantitate-cos">
+        <button type="button" data-cos-actiune="minus" aria-label="Scade cantitatea">−</button>
+        <input type="number" step="1" min="0" inputmode="numeric" aria-label="Cantitate">
+        <button type="button" data-cos-actiune="plus" aria-label="Crește cantitatea">+</button>
+        <button type="button" data-cos-actiune="sterge">Șterge</button>
+      </div></td>
+      <td data-cos-subtotal></td>
+    </tr>
+  </template>
+</section>
+{% endblock %}

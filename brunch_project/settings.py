@@ -40,6 +40,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'brunch.middleware.IPClientMiddleware',
+    'brunch.sql_jurnal.JurnalSQLMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -63,6 +64,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'brunch.context_processors.date_firma',
                 'brunch.context_processors.categorii',
+                'brunch.context_processors.relatii_clienti',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
             ],
@@ -226,3 +228,14 @@ ARHIVA_MAX_OCTETI = 5 * 1024 * 1024
 ARHIVA_FOLDER = BASE_DIR / 'arhive_accesari'
 PROFIL_ORA = '08:00'
 PROFIL_NOTIFICARE_ZILE = 7
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'brunch_cache',
+    },
+}
+INTERNAL_IPS = ['127.0.0.1', '::1']
+VIZ_PROD = 5
+CURS_EUR = '5.00'
+FACTURI_FOLDER = BASE_DIR / 'temporar-facturi'

@@ -11,16 +11,9 @@ logger = logging.getLogger("brunch")
 
 
 DESCRIERE = (
-    "Brunch & Bloom este un site comercial dedicat unui local de brunch, care va "
-    "oferi spre vânzare preparate pentru late breakfast, precum ouă Benedict, "
-    "toasturi cu avocado, clătite și boluri cu iaurt și fructe, alături de cafea, "
-    "ceai și sucuri naturale. Platforma va permite consultarea meniului și "
-    "filtrarea produselor după categorie, preț și opțiuni vegetariene. Fiecare "
-    "preparat va avea o descriere, ingrediente, alergeni, gramaj și preț. "
-    "Utilizatorii își vor putea crea un cont, adăuga produse în coș, plasa "
-    "comenzi pentru ridicare din local și adăuga recenzii produselor cumpărate. "
-    "Administratorul va putea gestiona produsele, categoriile, prețurile, "
-    "disponibilitatea preparatelor și comenzile."
+    "Brunch & Bloom este un local de brunch din București, cu toasturi, ouă Benedict, "
+    "clătite și boluri cu iaurt și fructe. Poți consulta ingredientele și alergenii fiecărui "
+    "preparat, filtra meniul și comanda online pentru ridicare din local."
 )
 ZILE = ("Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă", "Duminică")
 LUNI = (
@@ -55,6 +48,7 @@ def inregistreaza_accesare(request):
     accesare = Accesare.objects.create(
         ip_client=request.ip_client, url=request.build_absolute_uri(), parametri=parametri,
     )
+    request.id_accesare_jurnal = accesare.pk
     logger.debug("Accesare salvata pentru pagina %s.", accesare.pagina())
     return accesare
 
@@ -144,7 +138,7 @@ def log(request):
             if camp == "data":
                 valoare = formateaza_data(timezone.localtime(valoare), "%A, %-d %B %Y %H:%M:%S")
             valori.append(valoare)
-        randuri.append({"id": accesare.id, "valori": valori})
+        randuri.append({"id": accesare.id, "valori": valori, "accesare": accesare})
 
     # Includem si paginile cu zero accesari.
     numarari = {cale: 0 for cale in PAGINI}
@@ -157,6 +151,7 @@ def log(request):
     detalii = [{"id": a.id, "moment": formateaza_data(timezone.localtime(a.data), "%A, %-d %B %Y %H:%M:%S")}
                for a in selectate]
     return render(request, "brunch/log.html", {
+        "afiseaza_sql": request.GET.get("sql") == "true",
         "accesari": selectate, "erori": erori, "coloane": coloane, "randuri": randuri,
         "mod": request.GET.get("accesari", ""), "detalii": detalii,
         "total": len(accesari), "parametri": list(request.GET),
@@ -185,6 +180,6 @@ def istoric(request):
     return render(request, "brunch/istoric.html")
 
 
-def in_lucru(request):
+def evenimente(request):
     inregistreaza_accesare(request)
-    return render(request, "brunch/in_lucru.html")
+    return render(request, "brunch/evenimente.html")
